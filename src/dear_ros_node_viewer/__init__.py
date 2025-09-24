@@ -23,6 +23,7 @@ from . import graph_view
 from . import graph_viewmodel
 from . import logger_factory
 from . import ros2networkx
+from . import agnocast_networkx
 from .dear_ros_node_viewer import main
 
 try:

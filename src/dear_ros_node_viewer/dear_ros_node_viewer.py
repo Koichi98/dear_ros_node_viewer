@@ -23,6 +23,7 @@ import os
 from .logger_factory import LoggerFactory
 from .graph_view import GraphView
 from .ros2networkx import Ros2Networkx
+from .agnocast_networkx import AgnocastNetworkx
 
 
 logger = LoggerFactory.create(__name__)
@@ -43,6 +44,16 @@ def save_ros2dot():
   ros2networkx = Ros2Networkx()
   ros2networkx.save_graph(filename)
   ros2networkx.shutdown()
+  logger.info(f'save to {filename}')
+
+
+def save_agnocast_dot():
+  """save dot file for the current ROS 2 graph with Agnocast information"""
+  now_str = datetime.now().strftime("%Y%m%d_%H%M%S")
+  filename = f'./agnocast_graph_{now_str}.dot'
+  agnocast_networkx = AgnocastNetworkx()
+  agnocast_networkx.save_graph(filename)
+  agnocast_networkx.shutdown()
   logger.info(f'save to {filename}')
 
 
@@ -112,6 +123,7 @@ def parse_args():
   parser.add_argument('--displace_new_node', type=strtobool, default=False)
   parser.add_argument('--bg_white', type=strtobool, default=False, help='Use white background')
   parser.add_argument('--save_only', type=strtobool, default=False, help='Save dot file only for CLI')
+  parser.add_argument('--agnocast', type=strtobool, default=False, help='Use Agnocast mode to capture Agnocast-enabled topics and nodes')
   args = parser.parse_args()
 
   logger.debug(f'args.graph_file = {args.graph_file}')
@@ -121,6 +133,7 @@ def parse_args():
   logger.debug(f'args.displace_new_node = {args.displace_new_node}')
   logger.debug(f'args.bg_white = {args.bg_white}')
   logger.debug(f'args.save_only = {args.save_only}')
+  logger.debug(f'args.agnocast = {args.agnocast}')
 
   return args
 
@@ -132,7 +145,10 @@ def main():
   args = parse_args()
 
   if args.save_only:
-    save_ros2dot()
+    if args.agnocast:
+      save_agnocast_dot()
+    else:
+      save_ros2dot()
     return
 
   app_setting, group_setting = load_setting_json(args.graph_file, args.displace_new_node)
@@ -155,6 +171,9 @@ def main():
       setting['color'] = [val + bright_bias for val in setting['color']]
 
   graph_filename = args.graph_file
+
+  # Pass agnocast flag to GraphView
+  app_setting['agnocast_mode'] = args.agnocast
 
   dpg = GraphView(app_setting, group_setting)
   dpg.start(graph_filename, args.display_callback_detail, app_setting['window_size'][0], app_setting['window_size'][1])

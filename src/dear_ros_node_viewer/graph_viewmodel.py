@@ -68,9 +68,9 @@ class GraphViewModel:
     """Graph getter"""
     return self.graph_manager.graph
 
-  def load_running_graph(self):
+  def load_running_graph(self, use_agnocast=False):
     """Load running ROS Graph"""
-    self.graph_manager.load_graph_from_running_ros()
+    self.graph_manager.load_graph_from_running_ros(use_agnocast)
     self._reset_internl_status()
 
   def load_graph(self, graph_filename: str):

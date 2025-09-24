@@ -49,9 +49,13 @@ class GraphManager:
     self.graph = dot2networkx(filename, self.app_setting['display_unconnected_nodes'])
     self.load_graph_postprocess(filename)
 
-  def load_graph_from_running_ros(self):
+  def load_graph_from_running_ros(self, use_agnocast=False):
     """ load_graph_from_running_ros """
-    ros2networkx = Ros2Networkx(node_name='temp')
+    if use_agnocast:
+      from .agnocast_networkx import AgnocastNetworkx
+      ros2networkx = AgnocastNetworkx(node_name='temp')
+    else:
+      ros2networkx = Ros2Networkx(node_name='temp')
     ros2networkx.save_graph('./temp.dot')
     ros2networkx.shutdown()
     self.load_graph_from_dot('./temp.dot')

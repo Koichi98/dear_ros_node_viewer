@@ -65,7 +65,12 @@ class GraphView:
 
       self.add_menu_in_dpg()
 
-    self.graph_viewmodel.load_graph(graph_filename)
+    # Check if agnocast mode is enabled and graph filename is empty (running graph)
+    if graph_filename == "" or graph_filename == "architecture.yaml":
+      use_agnocast = self.app_setting.get('agnocast_mode', False)
+      self.graph_viewmodel.load_running_graph(use_agnocast)
+    else:
+      self.graph_viewmodel.load_graph(graph_filename)
     self.update_node_editor(self.app_setting['bg_white'], display_cb_detail)
 
     # Update node position and font according to the default graph size and font size
@@ -328,7 +333,8 @@ class GraphView:
 
   def _cb_menu_graph_current(self):
     """ Update graph using current ROS status """
-    self.graph_viewmodel.load_running_graph()
+    use_agnocast = self.app_setting.get('agnocast_mode', False)
+    self.graph_viewmodel.load_running_graph(use_agnocast)
     self.update_node_editor()
 
   def _cb_menu_font_size(self, sender, app_data, user_data):
